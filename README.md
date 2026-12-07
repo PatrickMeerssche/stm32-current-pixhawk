@@ -10,7 +10,7 @@ Pixhawk runs a Lua script that parses this frame and updates a battery monitor i
 ## Quick summary
 
 - MCU: STM32F103C8T6 (Bluepill)
-- Sensor: ACS758-100B - any other model can be used, such as, 50B, 150B etc... just change the sensitivity in the code. (See Sensor calibration section below)
+- Sensor: ACS758KCB-150B (±150 A bidirectional) — other ACS758 variants (50B, 100B, 200B, etc.) can be used by adjusting the sensitivity in `src/MedirCorrente.cpp`. (See Sensor calibration section below)
 - Transport: UART (USART1) -> Pixhawk serial port at 115200
 - STM32 output format: `BATT,<voltage>,<current>` (example: `BATT,5.00,12.34`)
 - Pixhawk side: Lua script `stm32_current.lua` using `serial:find_serial(0)` + `battery:handle_scripting(...)`
@@ -78,15 +78,16 @@ If data still does not arrive in Lua, verify the selected serial port has both
 ## Sensor calibration
 
 - `SENSIBILIDADE_V_A` in `src/MedirCorrente.cpp` is the sensor sensitivity in V/A.
-  Example: ACS758LCB-100B at 3.3V → ~13.2 mV/A → `0.0132` V/A.
+  Example: ACS758KCB-150B has a 13.3 mV/A nominal sensitivity at 5.0 V, which scales ratiometrically at 3.3 V to ~8.78 mV/A (`0.00878` V/A). (For the legacy ACS758LCB-100B at 3.3 V: ~13.2 mV/A → `0.0132` V/A.)
 - `OFFSET_DC_DEFAULT` is the fixed ADC offset for `0.00 A`.
 - `CURRENT_GAIN_CAL` scales the measured current to match a trusted reference
   (Fluke clamp meter, bench shunt, or a known-good power module).
 
-**Current calibration status (this branch):**
+**Current calibration status (this branch — ACS758KCB-150B @ 3.3 V):**
 
-- **CURRENT_GAIN_CAL:** `-11.23f`
-- **OFFSET_DC_DEFAULT:** `731.72f`
+- **SENSIBILIDADE_V_A:** `0.00878f` (8.78 mV/A ratiometric at 3.3 V)
+- **CURRENT_GAIN_CAL:** `1.00f`
+- **OFFSET_DC_DEFAULT:** `2027.74f`
 
 ### 1) Calibrate zero current (`0.00 A`) using USB debug
 
