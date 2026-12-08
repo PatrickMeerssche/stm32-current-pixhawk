@@ -63,8 +63,8 @@ If data still does not arrive in Lua, verify the selected serial port has both
 - The voltage field in the STM32 serial frame is a placeholder (`5.00 V`). The
   Lua script discards it and mirrors BATT1 voltage into BATT2 instead, so
   BATT2 voltage/health tracks the real pack.
-- Validation of bad values (negative current, out-of-range voltage) is handled
-  in the Lua script.
+- Validation of bad values (malformed frames, voltage outside `0..60 V`, or
+  current outside `-200..200 A`) is handled in the Lua script.
 
 ## Known limitations
 
